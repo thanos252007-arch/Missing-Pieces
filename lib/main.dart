@@ -424,9 +424,10 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
     final next = List<int>.generate(rows * rows, (i) => i).firstWhere((i) => !placed.containsKey(i));
     setState(() {
       hints = hints > 0 ? hints - 1 : 0;
+      // Hints must also solve the rotation requirement on advanced levels.
+      rotations[next] = 0;
     });
     await Future<void>.delayed(const Duration(milliseconds: 1400));
-    if (!mounted) return;
     if (!mounted) return;
     // A hint briefly identifies the correct piece and target by moving it into place.
     _drop(next, next);
