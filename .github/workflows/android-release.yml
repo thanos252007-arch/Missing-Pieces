@@ -17,6 +17,20 @@ jobs:
       - name: Generate Android platform if absent
         run: |
           if [ ! -d android ]; then flutter create --platforms=android .; fi
+      - name: Set Google Play target API level
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          for name in ('android/app/build.gradle.kts', 'android/app/build.gradle'):
+              p = Path(name)
+              if not p.exists(): continue
+              s = p.read_text()
+              if name.endswith('.kts'):
+                  s = s.replace('targetSdk = flutter.targetSdkVersion', 'targetSdk = 36')
+              else:
+                  s = s.replace('targetSdkVersion flutter.targetSdkVersion', 'targetSdkVersion 36')
+              p.write_text(s)
+          PY
       - name: Configure AdMob test application ID
         run: |
           python3 - <<'PY'
