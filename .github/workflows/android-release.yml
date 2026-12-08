@@ -17,6 +17,17 @@ jobs:
       - name: Generate Android platform if absent
         run: |
           if [ ! -d android ]; then flutter create --platforms=android .; fi
+      - name: Configure AdMob test application ID
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path('android/app/src/main/AndroidManifest.xml')
+          s = p.read_text()
+          meta = '<meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="ca-app-pub-3940256099942544~3347511713" />'
+          if 'com.google.android.gms.ads.APPLICATION_ID' not in s:
+              s = s.replace('</application>', f'        {meta}\\n    </application>')
+              p.write_text(s)
+          PY
       - name: Install dependencies
         run: flutter pub get
       - name: Analyze and test
@@ -36,8 +47,49 @@ jobs:
           storeFile=upload-keystore.jks
           EOF
           else
-            echo 'Signing secrets not configured; this workflow cannot produce a Play-uploadable signed AAB.'
+            echo 'Missing Android signing secrets. Configure all four ANDROID_* GitHub secrets before building a release.'
+            exit 1
           fi
+      - name: Wire release signing into Gradle
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path('android/app/build.gradle.kts')
+          if p.exists():
+              s = p.read_text()
+              if 'signingConfigs {' not in s:
+                  s = s.replace('    buildTypes {', '''    signingConfigs {
+          create("release") {
+              val props = java.util.Properties()
+              val propsFile = rootProject.file("key.properties")
+              props.load(propsFile.inputStream())
+              storeFile = file(props.getProperty("storeFile"))
+              storePassword = props.getProperty("storePassword")
+              keyAlias = props.getProperty("keyAlias")
+              keyPassword = props.getProperty("keyPassword")
+          }
+      }
+      buildTypes {''')
+              s = s.replace('            signingConfig = signingConfigs.getByName("debug")', '            signingConfig = signingConfigs.getByName("release")')
+              p.write_text(s)
+          else:
+              p = Path('android/app/build.gradle')
+              s = p.read_text()
+              if 'signingConfigs {' not in s:
+                  s = s.replace('    buildTypes {', '''    signingConfigs {
+        release {
+            def props = new Properties()
+            props.load(new FileInputStream(rootProject.file("key.properties")))
+            storeFile file(props['storeFile'])
+            storePassword props['storePassword']
+            keyAlias props['keyAlias']
+            keyPassword props['keyPassword']
+        }
+    }
+    buildTypes {''')
+              s = s.replace('signingConfig signingConfigs.debug', 'signingConfig signingConfigs.release')
+              p.write_text(s)
+          PY
       - name: Build release AAB
         run: flutter build appbundle --release
       - name: Upload AAB artifact
