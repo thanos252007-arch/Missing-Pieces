@@ -7,14 +7,14 @@ Missing Pieces is a relaxing, nature-inspired jigsaw puzzle game built with Flut
 ## Current implementation
 
 - 50 unlockable levels with gradually increasing grid sizes (2×2 through 14×14).
-- Drag-and-drop tile placement with automatic correct-slot snapping.
+- Drag-and-drop puzzle play with deterministic interlocking-style edge silhouettes and automatic correct-slot snapping.
 - Rotation challenge introduced in later levels.
-- Nature image gallery (network-loaded sample photos).
+- Nature image gallery (currently network-loaded sample photos; no bundled offline art pack yet).
 - Import a photo from the device gallery and play it as a puzzle.
 - Daily puzzle, hints, timer, completion rewards, and local progress saving.
 - Calm forest-inspired interface with responsive layouts.
 
-> This repository contains the Flutter application source. Android platform scaffolding is generated locally with Flutter (instructions below). AdMob and Play Billing dependencies are included, but live monetization is intentionally not enabled until real app IDs and Play Console product IDs are configured.
+> This repository contains the Flutter application source. Android platform scaffolding is generated locally with Flutter (instructions below). Monetization service scaffolding and test ad IDs are present, but ads are not yet displayed in the game UI and purchases are not production-verified.
 
 ## Run locally
 
@@ -35,6 +35,10 @@ If Flutter asks to overwrite project files, keep the existing `lib/`, `pubspec.y
 ## Photo access
 
 The game uses Android's system photo picker through `image_picker`; it does not need broad storage permission. Players can select a photo and immediately start a custom puzzle.
+
+## Monetization and release setup
+
+See [monetization setup](docs/MONETIZATION_SETUP.md) for AdMob test IDs, Play Billing product IDs, purchase verification requirements, and signing secrets. A Play-uploadable signed AAB has not been produced.
 
 ## Monetization release checklist
 
