@@ -122,7 +122,6 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   int unlocked = 1;
   int coins = 0;
-  List<String> customPhotos = <String>[];
 
   @override
   void initState() {
@@ -140,7 +139,6 @@ class _HomeScreenState extends State<HomeScreen> {
     setState(() {
       unlocked = values[0] as int;
       coins = values[1] as int;
-      customPhotos = values[2] as List<String>;
     });
   }
 
@@ -348,7 +346,6 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
   int hints = 3;
   bool completed = false;
   bool preview = false;
-  bool hintGlow = false;
 
   @override
   void initState() {
@@ -415,11 +412,10 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
     final next = List<int>.generate(rows * rows, (i) => i).firstWhere((i) => !placed.containsKey(i));
     setState(() {
       hints = hints > 0 ? hints - 1 : 0;
-      hintGlow = true;
     });
     await Future<void>.delayed(const Duration(milliseconds: 1400));
     if (!mounted) return;
-    setState(() => hintGlow = false);
+    if (!mounted) return;
     // A hint briefly identifies the correct piece and target by moving it into place.
     _drop(next, next);
   }
