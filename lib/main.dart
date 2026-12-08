@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:math' as math;
 
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -299,7 +300,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               ),
               const SizedBox(height: 25),
-              Container(padding: const EdgeInsets.all(18), decoration: BoxDecoration(color: const Color(0xFFE8EDE4), borderRadius: BorderRadius.circular(20)), child: Row(children: [
+              const Container(padding: EdgeInsets.all(18), decoration: BoxDecoration(color: Color(0xFFE8EDE4), borderRadius: BorderRadius.all(Radius.circular(20))), child: Row(children: [
                 const Icon(Icons.spa_outlined, color: forest, size: 28),
                 const SizedBox(width: 12),
                 const Expanded(child: Text('Slow down. Breathe. Let every piece find its place.', style: TextStyle(color: ink, fontWeight: FontWeight.w600, height: 1.35))),
@@ -518,7 +519,7 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
                         duration: const Duration(milliseconds: 180),
                         decoration: BoxDecoration(color: candidates.isNotEmpty ? const Color(0xFFB7D2B5) : const Color(0xFFE9EDE5), borderRadius: BorderRadius.circular(3)),
                         child: piece == null
-                          ? Center(child: Text('·', style: TextStyle(color: forest.withOpacity(.25), fontSize: 24)))
+                          ? Center(child: Text('·', style: TextStyle(color: forest.withValues(alpha: .25), fontSize: 24)))
                           : ClipRRect(borderRadius: BorderRadius.circular(3), child: Transform.rotate(angle: rotations[piece] * math.pi / 2, child: JigsawPiece(image: widget.image, index: piece, rows: rows))),
                       ),
                     );
