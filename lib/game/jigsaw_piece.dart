@@ -19,7 +19,7 @@ class JigsawPiece extends StatelessWidget {
       final col = index % rows, row = index ~/ rows;
       final top = row == 0 ? 0 : _edge(row - 1, col);
       final right = col == rows - 1 ? 0 : _edge(row, col);
-      final bottom = row == rows - 1 ? 0 : _edge(row, col);
+      final bottom = row == rows - 1 ? 0 : -_edge(row, col);
       final left = col == 0 ? 0 : -_edge(row, col - 1);
       return ClipPath(
         clipper: _JigsawClipper(top: top, right: right, bottom: bottom, left: left),
