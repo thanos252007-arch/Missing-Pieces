@@ -411,10 +411,13 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
 
   Future<void> _useHint() async {
     if (hints <= 0) {
-      await MonetizationService.instance.showTestRewarded(onReward: () { if (mounted) setState(() => hints = 1); });
-      if (hints <= 0) {
+      final rewarded = await MonetizationService.instance.showTestRewarded(onReward: () {});
+      if (!rewarded) {
         final ok = await ProgressStore.spendCoins(30);
-        if (!ok) { if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Watch a rewarded ad or earn 30 coins for another hint.'))); return; }
+        if (!ok) {
+          if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Watch a rewarded ad or earn 30 coins for another hint.')));
+          return;
+        }
       }
     }
     final next = List<int>.generate(rows * rows, (i) => i).firstWhere((i) => !placed.containsKey(i));
