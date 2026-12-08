@@ -29,7 +29,7 @@ jobs:
           if wrapper.exists():
               s = wrapper.read_text()
               import re
-              s = re.sub(r'gradle-[0-9.]+-(?:all|bin)\.zip', 'gradle-9.3.1-bin.zip', s)
+              s = re.sub(r'gradle-[0-9.]+-(?:all|bin)\.zip', 'gradle-9.4.1-bin.zip', s)
               wrapper.write_text(s)
           settings = Path('android/settings.gradle.kts')
           if settings.exists():
