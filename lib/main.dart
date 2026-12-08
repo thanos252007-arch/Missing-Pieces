@@ -5,6 +5,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'game/jigsaw_piece.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
@@ -508,7 +509,7 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
                         decoration: BoxDecoration(color: candidates.isNotEmpty ? const Color(0xFFB7D2B5) : const Color(0xFFE9EDE5), borderRadius: BorderRadius.circular(3)),
                         child: piece == null
                           ? Center(child: Text('·', style: TextStyle(color: forest.withOpacity(.25), fontSize: 24)))
-                          : ClipRRect(borderRadius: BorderRadius.circular(3), child: Transform.rotate(angle: rotations[piece] * math.pi / 2, child: _ImageTile(image: widget.image, index: piece, rows: rows))),
+                          : ClipRRect(borderRadius: BorderRadius.circular(3), child: Transform.rotate(angle: rotations[piece] * math.pi / 2, child: JigsawPiece(image: widget.image, index: piece, rows: rows))),
                       ),
                     );
                   },
@@ -537,7 +538,7 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
                 itemBuilder: (_, i) {
                   final piece = tray[i];
                   final pieceSize = math.min(tile * .85, 76.0).toDouble();
-                  final tileArt = SizedBox(width: pieceSize, height: pieceSize, child: Transform.rotate(angle: rotations[piece] * math.pi / 2, child: _ImageTile(image: widget.image, index: piece, rows: rows)));
+                  final tileArt = SizedBox(width: pieceSize, height: pieceSize, child: Transform.rotate(angle: rotations[piece] * math.pi / 2, child: JigsawPiece(image: widget.image, index: piece, rows: rows)));
                   return GestureDetector(
                     onTap: () => _rotate(piece),
                     child: Draggable<int>(
