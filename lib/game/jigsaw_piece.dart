@@ -18,7 +18,7 @@ class JigsawPiece extends StatelessWidget {
       final col = index % rows, row = index ~/ rows;
       final top = row == 0 ? 0 : _edge(row - 1, col);
       final right = col == rows - 1 ? 0 : _edge(row, col);
-      final bottom = row == rows - 1 ? 0 : -_edge(row, col);
+      final bottom = row == rows - 1 ? 0 : _edge(row, col);
       final left = col == 0 ? 0 : -_edge(row, col - 1);
       return ClipPath(
         clipper: _JigsawClipper(top: top, right: right, bottom: bottom, left: left),
@@ -72,8 +72,8 @@ class _JigsawClipper extends CustomClipper<Path> {
     void edgeLeft() {
       if (left == 0) { p.close(); return; }
       p.lineTo(0, h * .66);
-      p.cubicTo(-left * tab * .25, h * .64, -left * tab, h * .61, -left * tab, h * .5);
-      p.cubicTo(-left * tab, h * .39, -left * tab * .25, h * .36, 0, h * .34);
+      p.cubicTo(left * tab * .25, h * .64, left * tab, h * .61, left * tab, h * .5);
+      p.cubicTo(left * tab, h * .39, left * tab * .25, h * .36, 0, h * .34);
       p.close();
     }
     edgeTop(); edgeRight(); edgeBottom(); edgeLeft();
