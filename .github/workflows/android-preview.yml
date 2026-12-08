@@ -29,12 +29,12 @@ jobs:
           if wrapper.exists():
               s = wrapper.read_text()
               import re
-              s = re.sub(r'gradle-[0-9.]+-(?:all|bin)\.zip', 'gradle-8.14.3-bin.zip', s)
+              s = re.sub(r'gradle-[0-9.]+-(?:all|bin)\.zip', 'gradle-9.3.1-bin.zip', s)
               wrapper.write_text(s)
           settings = Path('android/settings.gradle.kts')
           if settings.exists():
               s = settings.read_text()
-              s = re.sub(r'id\("com\.android\.application"\) version "[^"]+"', 'id("com.android.application") version "8.11.1"', s)
+              s = re.sub(r'id\("com\.android\.application"\) version "[^"]+"', 'id("com.android.application") version "9.2.1"', s)
               s = re.sub(r'id\("org\.jetbrains\.kotlin\.android"\) version "[^"]+"', 'id("org.jetbrains.kotlin.android") version "2.2.20"', s)
               settings.write_text(s)
           PY
