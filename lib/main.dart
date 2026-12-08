@@ -6,6 +6,8 @@ import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter/services.dart';
+import 'package:google_mobile_ads/google_mobile_ads.dart';
+import 'package:in_app_purchase/in_app_purchase.dart';
 import 'game/jigsaw_piece.dart';
 import 'services/monetization_service.dart';
 
@@ -611,12 +613,12 @@ class StoreScreen extends StatelessWidget {
             const SizedBox(height: 20),
             ValueListenableBuilder<bool>(valueListenable: service.adsRemoved, builder: (_, owned, __) => _StoreProduct(
               title: 'Remove Ads', subtitle: owned ? 'Already unlocked on this account' : 'Enjoy the game without banner or rewarded ads.', owned: owned,
-              product: products.where((p) => p.id == MonetizationService.removeAdsId).firstOrNull,
+              product: (products.where((p) => p.id == MonetizationService.removeAdsId).isEmpty ? null : products.firstWhere((p) => p.id == MonetizationService.removeAdsId)),
             )),
             const SizedBox(height: 12),
             ValueListenableBuilder<bool>(valueListenable: service.premiumPackOwned, builder: (_, owned, __) => _StoreProduct(
               title: 'Premium Nature Pack', subtitle: owned ? 'Collection unlocked' : 'A premium collection of peaceful landscapes.', owned: owned,
-              product: products.where((p) => p.id == MonetizationService.premiumNaturePackId).firstOrNull,
+              product: (products.where((p) => p.id == MonetizationService.premiumNaturePackId).isEmpty ? null : products.firstWhere((p) => p.id == MonetizationService.premiumNaturePackId)),
             )),
             const SizedBox(height: 18),
             OutlinedButton.icon(onPressed: service.restorePurchases, icon: const Icon(Icons.restore), label: const Text('Restore purchases')),
