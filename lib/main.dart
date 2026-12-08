@@ -471,7 +471,7 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
   @override
   Widget build(BuildContext context) {
     final count = rows * rows;
-    final width = math.min(MediaQuery.of(context).size.width - 36, 420.0);
+    final width = math.min(MediaQuery.of(context).size.width - 36, 420.0).toDouble();
     final tile = width / rows;
     return Scaffold(
       appBar: AppBar(
@@ -502,7 +502,8 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
                   itemCount: count,
                   gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: rows, crossAxisSpacing: 2, mainAxisSpacing: 2),
                   itemBuilder: (_, slot) {
-                    final piece = placed.entries.where((e) => e.value == slot).map((e) => e.key).firstOrNull;
+                    final matchingPieces = placed.entries.where((e) => e.value == slot).map((e) => e.key).toList();
+                    final piece = matchingPieces.isEmpty ? null : matchingPieces.first;
                     return DragTarget<int>(
                       onWillAcceptWithDetails: (d) => !placed.containsKey(d.data),
                       onAcceptWithDetails: (d) => _drop(d.data, slot),
@@ -532,14 +533,14 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
               TextButton.icon(onPressed: _useHint, icon: const Icon(Icons.lightbulb_outline, size: 16), label: const Text('Hint')),
             ]),
             SizedBox(
-              height: math.min(142, tile * 1.5 + 14),
+              height: math.min(142.0, tile * 1.5 + 14).toDouble(),
               child: tray.isEmpty ? const Center(child: Text('All pieces placed!', style: TextStyle(color: forest, fontWeight: FontWeight.bold))) : GridView.builder(
                 scrollDirection: Axis.horizontal,
                 itemCount: tray.length,
                 gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: math.max(1, (math.min(142, tile * 1.5 + 14) / (tile * .75)).floor()), mainAxisSpacing: 8, crossAxisSpacing: 8, childAspectRatio: 1),
                 itemBuilder: (_, i) {
                   final piece = tray[i];
-                  final pieceSize = math.min(tile * .85, 76.0);
+                  final pieceSize = math.min(tile * .85, 76.0).toDouble();
                   final tileArt = SizedBox(width: pieceSize, height: pieceSize, child: Transform.rotate(angle: rotations[piece] * math.pi / 2, child: _ImageTile(image: widget.image, index: piece, rows: rows)));
                   return GestureDetector(
                     onTap: () => _rotate(piece),
@@ -576,15 +577,15 @@ class _ImageTile extends StatelessWidget {
         child: SizedBox(
           width: w,
           height: h,
-          child: FittedBox(
-            fit: BoxFit.cover,
-            child: SizedBox(
-              width: w * rows,
-              height: h * rows,
-              child: Transform.translate(
-                offset: Offset(-col * w, -row * h),
-                child: Image(image: image, width: w * rows, height: h * rows, fit: BoxFit.cover),
-              ),
+          child: OverflowBox(
+            alignment: Alignment.topLeft,
+            minWidth: w * rows,
+            maxWidth: w * rows,
+            minHeight: h * rows,
+            maxHeight: h * rows,
+            child: Transform.translate(
+              offset: Offset(-col * w, -row * h),
+              child: Image(image: image, width: w * rows, height: h * rows, fit: BoxFit.cover),
             ),
           ),
         ),
