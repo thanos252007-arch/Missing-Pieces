@@ -301,9 +301,9 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
               const SizedBox(height: 25),
               Container(padding: const EdgeInsets.all(18), decoration: const BoxDecoration(color: Color(0xFFE8EDE4), borderRadius: BorderRadius.all(Radius.circular(20))), child: const Row(children: [
-                const Icon(Icons.spa_outlined, color: forest, size: 28),
-                const SizedBox(width: 12),
-                const Expanded(child: Text('Slow down. Breathe. Let every piece find its place.', style: TextStyle(color: ink, fontWeight: FontWeight.w600, height: 1.35))),
+                Icon(Icons.spa_outlined, color: forest, size: 28),
+                SizedBox(width: 12),
+                Expanded(child: Text('Slow down. Breathe. Let every piece find its place.', style: TextStyle(color: ink, fontWeight: FontWeight.w600, height: 1.35))),
               ])),
             ],
           ),
