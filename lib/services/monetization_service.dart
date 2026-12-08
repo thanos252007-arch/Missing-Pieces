@@ -60,23 +60,38 @@ class MonetizationService {
   }
 
   RewardedAd? _rewarded;
-  Future<void> showTestRewarded({required VoidCallback onReward}) async {
+  Future<bool> showTestRewarded({required VoidCallback onReward}) async {
+    final completer = Completer<bool>();
     await RewardedAd.load(
       adUnitId: testRewardedId,
       request: const AdRequest(),
       rewardedAdLoadCallback: RewardedAdLoadCallback(
-        onAdLoaded: (ad) => _rewarded = ad,
-        onAdFailedToLoad: (error) => debugPrint('Reward ad: $error'),
+        onAdLoaded: (ad) {
+          _rewarded = ad;
+          ad.fullScreenContentCallback = FullScreenContentCallback(
+            onAdDismissedFullScreenContent: (ad) {
+              ad.dispose();
+              _rewarded = null;
+              if (!completer.isCompleted) completer.complete(false);
+            },
+            onAdFailedToShowFullScreenContent: (ad, error) {
+              ad.dispose();
+              _rewarded = null;
+              if (!completer.isCompleted) completer.complete(false);
+            },
+          );
+          ad.show(onUserEarnedReward: (_, __) {
+            onReward();
+            if (!completer.isCompleted) completer.complete(true);
+          });
+        },
+        onAdFailedToLoad: (error) {
+          debugPrint('Reward ad: $error');
+          if (!completer.isCompleted) completer.complete(false);
+        },
       ),
     );
-    final ad = _rewarded;
-    if (ad == null) return;
-    ad.fullScreenContentCallback = FullScreenContentCallback(
-      onAdDismissedFullScreenContent: (ad) => ad.dispose(),
-      onAdFailedToShowFullScreenContent: (ad, error) => ad.dispose(),
-    );
-    ad.show(onUserEarnedReward: (_, __) => onReward());
-    _rewarded = null;
+    return completer.future;
   }
 
   Future<void> dispose() async {
