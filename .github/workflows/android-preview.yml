@@ -47,6 +47,20 @@ jobs:
           PY
       - run: flutter pub get
       - run: flutter test
+      - name: Install Android NDK with retry
+        shell: bash
+        run: |
+          set -e
+          for attempt in 1 2 3; do
+            echo "NDK installation attempt $attempt"
+            if yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "ndk;28.2.13676358"; then
+              exit 0
+            fi
+            rm -rf "$ANDROID_HOME/ndk/28.2.13676358"
+            sleep 10
+          done
+          echo "NDK installation failed after three attempts"
+          exit 1
       - name: Build debug APK
         run: flutter build apk --debug
       - uses: actions/upload-artifact@v4
