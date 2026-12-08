@@ -589,8 +589,13 @@ class _MissingPiecesBannerAdState extends State<MissingPiecesBannerAd> {
   void dispose() { _ad?.dispose(); super.dispose(); }
   @override
   Widget build(BuildContext context) {
-    if (!_loaded || _ad == null) return const SizedBox.shrink();
-    return SizedBox(width: _ad!.size.width.toDouble(), height: _ad!.size.height.toDouble(), child: AdWidget(ad: _ad!));
+    return ValueListenableBuilder<bool>(
+      valueListenable: MonetizationService.instance.adsRemoved,
+      builder: (context, removed, _) {
+        if (removed || !_loaded || _ad == null) return const SizedBox.shrink();
+        return SizedBox(width: _ad!.size.width.toDouble(), height: _ad!.size.height.toDouble(), child: AdWidget(ad: _ad!));
+      },
+    );
   }
 }
 
