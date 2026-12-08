@@ -537,7 +537,7 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
               child: tray.isEmpty ? const Center(child: Text('All pieces placed!', style: TextStyle(color: forest, fontWeight: FontWeight.bold))) : GridView.builder(
                 scrollDirection: Axis.horizontal,
                 itemCount: tray.length,
-                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: math.max(1, (math.min(142, tile * 1.5 + 14) / (tile * .75)).floor()), mainAxisSpacing: 8, crossAxisSpacing: 8, childAspectRatio: 1),
+                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: math.max(1, (math.min(142.0, tile * 1.5 + 14) / (tile * .75)).floor()).toInt(), mainAxisSpacing: 8, crossAxisSpacing: 8, childAspectRatio: 1),
                 itemBuilder: (_, i) {
                   final piece = tray[i];
                   final pieceSize = math.min(tile * .85, 76.0).toDouble();
