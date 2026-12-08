@@ -558,39 +558,6 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
   }
 }
 
-class _ImageTile extends StatelessWidget {
-  const _ImageTile({required this.image, required this.index, required this.rows});
-  final ImageProvider image;
-  final int index;
-  final int rows;
-  @override
-  Widget build(BuildContext context) {
-    return LayoutBuilder(builder: (context, constraints) {
-      final w = constraints.maxWidth;
-      final h = constraints.maxHeight;
-      final col = index % rows;
-      final row = index ~/ rows;
-      return ClipRect(
-        child: SizedBox(
-          width: w,
-          height: h,
-          child: OverflowBox(
-            alignment: Alignment.topLeft,
-            minWidth: w * rows,
-            maxWidth: w * rows,
-            minHeight: h * rows,
-            maxHeight: h * rows,
-            child: Transform.translate(
-              offset: Offset(-col * w, -row * h),
-              child: Image(image: image, width: w * rows, height: h * rows, fit: BoxFit.cover),
-            ),
-          ),
-        ),
-      );
-    });
-  }
-}
-
 class _StatPill extends StatelessWidget {
   const _StatPill({required this.icon, required this.value});
   final IconData icon;
