@@ -17,6 +17,23 @@ jobs:
       - name: Generate Android runner
         run: |
           if [ ! -d android ]; then flutter create --platforms=android .; fi
+      - name: Pin Android toolchain for plugin compatibility
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          wrapper = Path('android/gradle/wrapper/gradle-wrapper.properties')
+          if wrapper.exists():
+              s = wrapper.read_text()
+              import re
+              s = re.sub(r'gradle-[0-9.]+-(?:all|bin)\\.zip', 'gradle-8.14.3-bin.zip', s)
+              wrapper.write_text(s)
+          settings = Path('android/settings.gradle.kts')
+          if settings.exists():
+              s = settings.read_text()
+              s = re.sub(r'id\\("com\\.android\\.application"\\) version "[^"]+"', 'id("com.android.application") version "8.11.1"', s)
+              s = re.sub(r'id\\("org\\.jetbrains\\.kotlin\\.android"\\) version "[^"]+"', 'id("org.jetbrains.kotlin.android") version "2.2.20"', s)
+              settings.write_text(s)
+          PY
       - name: Configure Google test AdMob application ID
         run: |
           python3 - <<'PY'
