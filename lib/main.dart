@@ -5,10 +5,13 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:flutter/services.dart';
 import 'game/jigsaw_piece.dart';
+import 'services/monetization_service.dart';
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  try { await MonetizationService.instance.initialize(); } catch (e) { debugPrint('Monetization initialization skipped: $e'); }
   runApp(const MissingPiecesApp());
 }
 
@@ -387,11 +390,13 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
   void _drop(int piece, int slot) {
     if (completed || placed.containsKey(piece)) return;
     if (piece == slot && rotations[piece] % 4 == 0) {
+      HapticFeedback.lightImpact();
+      SystemSound.play(SystemSoundType.click);
       setState(() {
         placed[piece] = slot;
         tray.remove(piece);
       });
-      if (placed.length == rows * rows) _finish();
+      if (placed.length == rows * rows) { HapticFeedback.mediumImpact(); _finish(); }
     } else {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Not quite — try another spot.'), duration: Duration(milliseconds: 650)));
     }
@@ -404,10 +409,10 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
 
   Future<void> _useHint() async {
     if (hints <= 0) {
-      final ok = await ProgressStore.spendCoins(30);
-      if (!ok) {
-        if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('You need 30 coins for another hint.')));
-        return;
+      await MonetizationService.instance.showTestRewarded(onReward: () { if (mounted) setState(() => hints = 1); });
+      if (hints <= 0) {
+        final ok = await ProgressStore.spendCoins(30);
+        if (!ok) { if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Watch a rewarded ad or earn 30 coins for another hint.'))); return; }
       }
     }
     final next = List<int>.generate(rows * rows, (i) => i).firstWhere((i) => !placed.containsKey(i));
@@ -556,6 +561,100 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
       ])),
     );
   }
+}
+
+
+class MissingPiecesBannerAd extends StatefulWidget {
+  const MissingPiecesBannerAd({super.key});
+  @override
+  State<MissingPiecesBannerAd> createState() => _MissingPiecesBannerAdState();
+}
+class _MissingPiecesBannerAdState extends State<MissingPiecesBannerAd> {
+  BannerAd? _ad;
+  bool _loaded = false;
+  @override
+  void initState() {
+    super.initState();
+    _ad = MonetizationService.instance.createTestBanner(
+      onLoaded: (_) { if (mounted) setState(() => _loaded = true); },
+      onFailed: (ad, error) { ad.dispose(); },
+    );
+  }
+  @override
+  void dispose() { _ad?.dispose(); super.dispose(); }
+  @override
+  Widget build(BuildContext context) {
+    if (!_loaded || _ad == null) return const SizedBox.shrink();
+    return SizedBox(width: _ad!.size.width.toDouble(), height: _ad!.size.height.toDouble(), child: AdWidget(ad: _ad!));
+  }
+}
+
+class StoreScreen extends StatelessWidget {
+  const StoreScreen({super.key});
+  @override
+  Widget build(BuildContext context) {
+    final service = MonetizationService.instance;
+    return Scaffold(
+      appBar: AppBar(title: const Text('The nature collection')),
+      body: ValueListenableBuilder<List<ProductDetails>>(
+        valueListenable: service.products,
+        builder: (context, products, _) => ListView(
+          padding: const EdgeInsets.all(22),
+          children: [
+            Container(padding: const EdgeInsets.all(22), decoration: BoxDecoration(color: forest, borderRadius: BorderRadius.circular(24)), child: const Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Icon(Icons.spa_rounded, color: gold, size: 34),
+              SizedBox(height: 12),
+              Text('Make room for wonder.', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w900, fontSize: 24)),
+              SizedBox(height: 6),
+              Text('Unlock a quieter, uninterrupted puzzle experience.', style: TextStyle(color: Colors.white70)),
+            ])),
+            const SizedBox(height: 20),
+            ValueListenableBuilder<bool>(valueListenable: service.adsRemoved, builder: (_, owned, __) => _StoreProduct(
+              title: 'Remove Ads', subtitle: owned ? 'Already unlocked on this account' : 'Enjoy the game without banner or rewarded ads.', owned: owned,
+              product: products.where((p) => p.id == MonetizationService.removeAdsId).firstOrNull,
+            )),
+            const SizedBox(height: 12),
+            ValueListenableBuilder<bool>(valueListenable: service.premiumPackOwned, builder: (_, owned, __) => _StoreProduct(
+              title: 'Premium Nature Pack', subtitle: owned ? 'Collection unlocked' : 'A premium collection of peaceful landscapes.', owned: owned,
+              product: products.where((p) => p.id == MonetizationService.premiumNaturePackId).firstOrNull,
+            )),
+            const SizedBox(height: 18),
+            OutlinedButton.icon(onPressed: service.restorePurchases, icon: const Icon(Icons.restore), label: const Text('Restore purchases')),
+            const SizedBox(height: 12),
+            const Text('Purchases become available after the products are created and activated in Google Play Console. Store prices are supplied by Google Play.', style: TextStyle(color: Color(0xFF718078), fontSize: 12)),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _StoreProduct extends StatelessWidget {
+  const _StoreProduct({required this.title, required this.subtitle, required this.owned, required this.product});
+  final String title, subtitle;
+  final bool owned;
+  final ProductDetails? product;
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.all(17),
+    decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20)),
+    child: Row(children: [
+      const Icon(Icons.auto_awesome, color: gold, size: 28),
+      const SizedBox(width: 12),
+      Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text(title, style: const TextStyle(color: ink, fontWeight: FontWeight.w800)),
+        const SizedBox(height: 4),
+        Text(subtitle, style: const TextStyle(color: Color(0xFF718078), fontSize: 12)),
+      ])),
+      const SizedBox(width: 8),
+      if (owned) const Icon(Icons.check_circle, color: forest)
+      else FilledButton(
+        onPressed: product == null ? null : () => MonetizationService.instance.buy(product!),
+        style: FilledButton.styleFrom(backgroundColor: forest),
+        child: Text(product?.price ?? 'Soon'),
+      ),
+    ]),
+  );
 }
 
 class _StatPill extends StatelessWidget {
